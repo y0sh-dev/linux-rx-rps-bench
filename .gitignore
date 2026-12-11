@@ -1,0 +1,9 @@
+# Local backups & runtime cache
+*.bk
+*.tmp
+scripts/.servers_cache.txt
+bpftrace-dry-run.txt
+
+# Python
+__pycache__/
+*.py[cod]
