@@ -1,0 +1,263 @@
+#!/usr/bin/env bpftrace
+/*
+ * rx_irq_flow_latency.bt
+ *
+ * End-to-end RX path measurement for the IRQ / RPS / Flow-Limit experiment.
+ *
+ * Metrics
+ *   1. netif_receive_skb (post-GRO) -> socket queue latency (us)
+ *   2. netif_receive_skb -> sk_data_ready latency (us)
+ *   3. NET_RX_SOFTIRQ (vec == 3) executions per CPU and duration (us)
+ *   4. ksoftirqd context switches per CPU (in / out / total)
+ *   5. kfree_skb reason CPU_BACKLOG count (RPS backlog pressure)
+ *
+ * Verified against Linux 7.2.14-zen1-1-zen
+ */
+
+#define IFACE "wlan0"
+
+/* A start entry older than this is treated as stale (2 seconds). */
+#define MAX_AGE_NS 2000000000
+
+config = {
+    print_maps_on_exit = false;
+}
+
+/* skbaddr -> nsecs */
+let @t = lruhash(524288);
+
+/* sockaddr -> nsecs of the oldest skb waiting for sk_data_ready */
+let @sock = lruhash(65536);
+
+BEGIN
+{
+    printf("Tracing RX path on %s (post-GRO -> socket). Hit Ctrl-C for summary.\n", IFACE);
+    printf("Timestamp maps are LRU-bounded; stale entries (>2s) are ignored.\n");
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * 1. Receive-path entry
+ * ---------------------------------------------------------------------------
+ */
+tracepoint:net:netif_receive_skb,
+tracepoint:net:netif_receive_skb_entry,
+tracepoint:net:netif_receive_skb_list_entry
+{
+    if (str(args->name) == IFACE) {
+        $skb = (uint64)args->skbaddr;
+        @t[$skb] = nsecs;
+        @rx_packets = count();
+        @rx_entry_cpu[cpu] = count();
+        if (@softirq_start[cpu] > 0) {
+            @wlan_in_softirq[cpu] = 1;
+        }
+    }
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * 2. Socket queue insertion (exact per-skb endpoint)
+ * ---------------------------------------------------------------------------
+ */
+kprobe:tcp_queue_rcv,
+kprobe:udp_queue_rcv_one_skb
+{
+    $skb = arg1;
+    $sk = arg0;
+
+    $ts = @t[$skb];
+    if ($ts > 0) {
+        if (nsecs >= $ts) {
+            $age = (uint64)((int64)nsecs - (int64)$ts);
+
+            if ($age < MAX_AGE_NS) {
+                $us = $age / 1000;
+                @latency_us = hist($us);
+                @latency_lhist_us = lhist($us, 0, 64, 1);
+                @rx_queue_packets_by_cpu[cpu] = count();
+                if (@softirq_start[cpu] > 0) {
+                    @rx_queue_softirq_cpu[cpu] = count();
+                } else {
+                    @rx_queue_process_cpu[cpu] = count();
+                }
+
+                /* Keep the oldest in-flight arrival for this socket. */
+                if (@sock[$sk] == 0) {
+                    @sock[$sk] = $ts;
+                }
+            }
+        }
+
+        /* Delete even when stale: this slot must not poison a later skb. */
+        _ = delete(@t, $skb);
+    }
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * 3. Socket readiness (sk_data_ready)
+ * ---------------------------------------------------------------------------
+ */
+tracepoint:sock:sk_data_ready
+{
+    $sk = (uint64)args->skaddr;
+
+    $ts = @sock[$sk];
+    if ($ts > 0) {
+        if (nsecs >= $ts) {
+            $age = (uint64)((int64)nsecs - (int64)$ts);
+
+            if ($age < MAX_AGE_NS) {
+                $us = $age / 1000;
+                @rx_ready_latency_us = hist($us);
+                @rx_ready_lhist_us = lhist($us, 0, 64, 1);
+            }
+        }
+
+        _ = delete(@sock, $sk);
+    }
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * 4. NET_RX_SOFTIRQ execution time and CPU distribution
+ * ---------------------------------------------------------------------------
+ */
+tracepoint:irq:softirq_entry
+{
+    if (args->vec == 3) {
+        @softirq_start[cpu] = nsecs;
+        @softirq_cpu[cpu] = count();
+    }
+}
+
+tracepoint:irq:softirq_exit
+{
+    if (args->vec == 3) {
+        $start = @softirq_start[cpu];
+        if ($start > 0) {
+            if (nsecs >= $start) {
+                $dur_us = (uint64)((int64)nsecs - (int64)$start) / 1000;
+                @softirq_time_us = hist($dur_us);
+                @softirq_time_by_cpu[cpu] = hist($dur_us);
+            }
+            _ = delete(@softirq_start, cpu);
+        }
+        if (@wlan_in_softirq[cpu] > 0) {
+            @wlan_softirq_cpu[cpu] = count();
+            _ = delete(@wlan_in_softirq, cpu);
+        }
+    }
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * 5. ksoftirqd context switches
+ * ---------------------------------------------------------------------------
+ */
+tracepoint:sched:sched_switch
+{
+    $next_is = strncmp(args->next_comm, "ksoftirqd", 9) == 0;
+    $prev_is = strncmp(args->prev_comm, "ksoftirqd", 9) == 0;
+
+    if ($next_is) {
+        @ksoftirqd_switches_in[cpu] = count();
+    }
+    if ($prev_is) {
+        @ksoftirqd_switches_out[cpu] = count();
+    }
+    if ($next_is || $prev_is) {
+        @ksoftirqd_switches[cpu] = count();
+    }
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * 6. Cleanup on free
+ * ---------------------------------------------------------------------------
+ */
+tracepoint:skb:kfree_skb
+{
+    $skb = (uint64)args->skbaddr;
+    _ = delete(@t, $skb);
+
+    @kfree_skb_total = count();
+    if (args->reason == SKB_DROP_REASON_CPU_BACKLOG) {
+        @drop_cpu_backlog = count();
+    }
+}
+
+tracepoint:skb:consume_skb
+{
+    $skb = (uint64)args->skbaddr;
+    _ = delete(@t, $skb);
+}
+
+kprobe:napi_consume_skb
+{
+    $skb = arg0;
+    _ = delete(@t, $skb);
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * 7. Ctrl-C summary
+ * ---------------------------------------------------------------------------
+ */
+END
+{
+    printf("\n\n");
+    printf("=================================================================\n");
+    printf("  RX / IRQ / Flow-Limit Summary  (IFACE=%s)\n", IFACE);
+    printf("=================================================================\n");
+
+    printf("\n[0] RX packets observed (post-GRO) on %s\n", IFACE);
+    print(@rx_packets);
+    print(@rx_entry_cpu);
+
+    printf("\n[1] netif_receive_skb -> socket queue latency (us)\n");
+    print(@latency_us);
+    print(@latency_lhist_us);
+
+    printf("\n    socket-queue events by CPU (total / softirq / process release_sock)\n");
+    print(@rx_queue_packets_by_cpu);
+    print(@rx_queue_softirq_cpu);
+    print(@rx_queue_process_cpu);
+
+    printf("\n[2] netif_receive_skb -> sk_data_ready latency (us)\n");
+    print(@rx_ready_latency_us);
+    print(@rx_ready_lhist_us);
+
+    printf("\n[3] NET_RX_SOFTIRQ (vec=3) executions by CPU (all vs %s)\n", IFACE);
+    print(@softirq_cpu);
+    print(@wlan_softirq_cpu);
+
+    printf("\n[4] NET_RX_SOFTIRQ duration (us)\n");
+    print(@softirq_time_us);
+
+    printf("\n    NET_RX_SOFTIRQ duration by CPU (us)\n");
+    print(@softirq_time_by_cpu);
+
+    printf("\n[5] ksoftirqd switches by CPU (total / in / out)\n");
+    print(@ksoftirqd_switches);
+    print(@ksoftirqd_switches_in);
+    print(@ksoftirqd_switches_out);
+
+    printf("\n[6] kfree_skb calls (all reasons)\n");
+    print(@kfree_skb_total);
+
+    printf("\n    drops with SKB_DROP_REASON_CPU_BACKLOG\n");
+    printf("    (RPS backlog / flow-limit pressure - compare across G3/G4)\n");
+    print(@drop_cpu_backlog);
+
+    printf("\n=================================================================\n");
+    printf("  Hist buckets are powers of 2. Read p95/p99/p99.9 from the\n");
+    printf("  cumulative bucket counts, or use scripts/hist_percentiles.py.\n");
+    printf("=================================================================\n");
+
+    clear(@t);
+    clear(@sock);
+    clear(@softirq_start);
+    clear(@wlan_in_softirq);
+}
