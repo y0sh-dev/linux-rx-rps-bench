@@ -1,0 +1,403 @@
+Tracing RX path on wlan0 (post-GRO -> socket). Hit Ctrl-C for summary.
+Timestamp maps are LRU-bounded; stale entries (>2s) are ignored.
+
+
+=================================================================
+  RX / IRQ / Flow-Limit Summary  (IFACE=wlan0)
+=================================================================
+
+[0] RX packets observed (post-GRO) on wlan0
+@rx_packets: 246984
+@rx_entry_cpu[13]: 3171
+@rx_entry_cpu[15]: 3216
+@rx_entry_cpu[12]: 4149
+@rx_entry_cpu[14]: 4157
+@rx_entry_cpu[1]: 8356
+@rx_entry_cpu[6]: 8599
+@rx_entry_cpu[2]: 10329
+@rx_entry_cpu[10]: 10534
+@rx_entry_cpu[7]: 11144
+@rx_entry_cpu[11]: 13268
+@rx_entry_cpu[5]: 17011
+@rx_entry_cpu[9]: 18849
+@rx_entry_cpu[8]: 20120
+@rx_entry_cpu[0]: 22903
+@rx_entry_cpu[4]: 32149
+@rx_entry_cpu[3]: 59029
+
+[1] netif_receive_skb -> socket queue latency (us)
+@latency_us:
+[0]                  198 |                                                    |
+[1]                16195 |@@@@@@@                                             |
+[2, 4)             94410 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@       |
+[4, 8)            107967 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[8, 16)            15206 |@@@@@@@                                             |
+[16, 32)             941 |                                                    |
+[32, 64)              12 |                                                    |
+
+@latency_lhist_us:
+[0]                  198 |                                                    |
+[1]                16195 |@@@@@@@@@@@@@@@@                                    |
+[2]                51086 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[3]                43324 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@        |
+[4]                43086 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@         |
+[5]                39288 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@             |
+[6]                17082 |@@@@@@@@@@@@@@@@@                                   |
+[7]                 8511 |@@@@@@@@                                            |
+[8]                 4815 |@@@@                                                |
+[9]                 3140 |@@@                                                 |
+[10]                2281 |@@                                                  |
+[11]                1710 |@                                                   |
+[12]                1340 |@                                                   |
+[13]                 954 |                                                    |
+[14]                 596 |                                                    |
+[15]                 370 |                                                    |
+[16]                 248 |                                                    |
+[17]                 159 |                                                    |
+[18]                 162 |                                                    |
+[19]                 104 |                                                    |
+[20]                  72 |                                                    |
+[21]                  59 |                                                    |
+[22]                  35 |                                                    |
+[23]                  28 |                                                    |
+[24]                  23 |                                                    |
+[25]                  11 |                                                    |
+[26]                  11 |                                                    |
+[27]                  10 |                                                    |
+[28]                   6 |                                                    |
+[29]                   8 |                                                    |
+[30]                   2 |                                                    |
+[31]                   3 |                                                    |
+[32]                   3 |                                                    |
+[33]                   1 |                                                    |
+[34]                   2 |                                                    |
+[35]                   0 |                                                    |
+[36]                   0 |                                                    |
+[37]                   2 |                                                    |
+[38]                   0 |                                                    |
+[39]                   1 |                                                    |
+[40]                   1 |                                                    |
+[41]                   1 |                                                    |
+[42]                   0 |                                                    |
+[43]                   0 |                                                    |
+[44]                   0 |                                                    |
+[45]                   0 |                                                    |
+[46]                   0 |                                                    |
+[47]                   1 |                                                    |
+
+
+    socket-queue events by CPU (total / softirq / process release_sock)
+@rx_queue_packets_by_cpu[15]: 3125
+@rx_queue_packets_by_cpu[13]: 3141
+@rx_queue_packets_by_cpu[12]: 4018
+@rx_queue_packets_by_cpu[14]: 4107
+@rx_queue_packets_by_cpu[1]: 7878
+@rx_queue_packets_by_cpu[6]: 8584
+@rx_queue_packets_by_cpu[10]: 9968
+@rx_queue_packets_by_cpu[2]: 9989
+@rx_queue_packets_by_cpu[7]: 11102
+@rx_queue_packets_by_cpu[11]: 12356
+@rx_queue_packets_by_cpu[5]: 16630
+@rx_queue_packets_by_cpu[9]: 17660
+@rx_queue_packets_by_cpu[8]: 19040
+@rx_queue_packets_by_cpu[0]: 21627
+@rx_queue_packets_by_cpu[4]: 30620
+@rx_queue_packets_by_cpu[3]: 55084
+@rx_queue_softirq_cpu[8]: 1
+@rx_queue_softirq_cpu[5]: 2
+@rx_queue_process_cpu[15]: 3125
+@rx_queue_process_cpu[13]: 3141
+@rx_queue_process_cpu[12]: 4018
+@rx_queue_process_cpu[14]: 4107
+@rx_queue_process_cpu[1]: 7878
+@rx_queue_process_cpu[6]: 8584
+@rx_queue_process_cpu[10]: 9968
+@rx_queue_process_cpu[2]: 9989
+@rx_queue_process_cpu[7]: 11102
+@rx_queue_process_cpu[11]: 12356
+@rx_queue_process_cpu[5]: 16628
+@rx_queue_process_cpu[9]: 17660
+@rx_queue_process_cpu[8]: 19039
+@rx_queue_process_cpu[0]: 21627
+@rx_queue_process_cpu[4]: 30620
+@rx_queue_process_cpu[3]: 55084
+
+[2] netif_receive_skb -> sk_data_ready latency (us)
+@rx_ready_latency_us:
+[0]                    2 |                                                    |
+[1]                13946 |@@@@@@                                              |
+[2, 4)             87756 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@             |
+[4, 8)            114131 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[8, 16)            17934 |@@@@@@@@                                            |
+[16, 32)            1143 |                                                    |
+[32, 64)              14 |                                                    |
+
+@rx_ready_lhist_us:
+[0]                    2 |                                                    |
+[1]                13946 |@@@@@@@@@@@@@@@                                     |
+[2]                45475 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[3]                42281 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@    |
+[4]                42578 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@    |
+[5]                42272 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@    |
+[6]                19372 |@@@@@@@@@@@@@@@@@@@@@@                              |
+[7]                 9909 |@@@@@@@@@@@                                         |
+[8]                 5587 |@@@@@@                                              |
+[9]                 3695 |@@@@                                                |
+[10]                2691 |@@@                                                 |
+[11]                2027 |@@                                                  |
+[12]                1586 |@                                                   |
+[13]                1123 |@                                                   |
+[14]                 743 |                                                    |
+[15]                 482 |                                                    |
+[16]                 290 |                                                    |
+[17]                 225 |                                                    |
+[18]                 165 |                                                    |
+[19]                 114 |                                                    |
+[20]                 107 |                                                    |
+[21]                  59 |                                                    |
+[22]                  53 |                                                    |
+[23]                  36 |                                                    |
+[24]                  24 |                                                    |
+[25]                  17 |                                                    |
+[26]                  16 |                                                    |
+[27]                  13 |                                                    |
+[28]                   9 |                                                    |
+[29]                   4 |                                                    |
+[30]                   7 |                                                    |
+[31]                   4 |                                                    |
+[32]                   1 |                                                    |
+[33]                   1 |                                                    |
+[34]                   4 |                                                    |
+[35]                   1 |                                                    |
+[36]                   0 |                                                    |
+[37]                   1 |                                                    |
+[38]                   1 |                                                    |
+[39]                   0 |                                                    |
+[40]                   1 |                                                    |
+[41]                   2 |                                                    |
+[42]                   1 |                                                    |
+[43]                   0 |                                                    |
+[44]                   0 |                                                    |
+[45]                   0 |                                                    |
+[46]                   0 |                                                    |
+[47]                   0 |                                                    |
+[48]                   1 |                                                    |
+
+
+[3] NET_RX_SOFTIRQ (vec=3) executions by CPU (all vs wlan0)
+@softirq_cpu[14]: 85
+@softirq_cpu[15]: 85
+@softirq_cpu[13]: 117
+@softirq_cpu[12]: 126
+@softirq_cpu[1]: 183
+@softirq_cpu[2]: 202
+@softirq_cpu[7]: 213
+@softirq_cpu[6]: 243
+@softirq_cpu[10]: 278
+@softirq_cpu[5]: 286
+@softirq_cpu[11]: 300
+@softirq_cpu[0]: 306
+@softirq_cpu[9]: 310
+@softirq_cpu[8]: 311
+@softirq_cpu[4]: 397
+@softirq_cpu[3]: 116799
+@wlan_softirq_cpu[8]: 1
+@wlan_softirq_cpu[5]: 5
+
+[4] NET_RX_SOFTIRQ duration (us)
+@softirq_time_us:
+[0]                   16 |                                                    |
+[1]                68539 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[2, 4)             49381 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@               |
+[4, 8)               955 |                                                    |
+[8, 16)             1230 |                                                    |
+[16, 32)             119 |                                                    |
+[32, 64)               1 |                                                    |
+
+
+    NET_RX_SOFTIRQ duration by CPU (us)
+@softirq_time_by_cpu[14]:
+[2, 4)                28 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@                        |
+[4, 8)                 1 |@                                                   |
+[8, 16)               52 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[16, 32)               4 |@@@@                                                |
+
+@softirq_time_by_cpu[15]:
+[1]                    1 |@                                                   |
+[2, 4)                28 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@                   |
+[4, 8)                 4 |@@@@                                                |
+[8, 16)               43 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[16, 32)               8 |@@@@@@@@@                                           |
+[32, 64)               1 |@                                                   |
+
+@softirq_time_by_cpu[13]:
+[0]                    1 |                                                    |
+[1]                    3 |@@                                                  |
+[2, 4)                34 |@@@@@@@@@@@@@@@@@@@@@@@@@                           |
+[4, 8)                 5 |@@@                                                 |
+[8, 16)               70 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[16, 32)               4 |@@                                                  |
+
+@softirq_time_by_cpu[12]:
+[0]                    4 |@@                                                  |
+[1]                    1 |                                                    |
+[2, 4)                27 |@@@@@@@@@@@@@@@@@@                                  |
+[4, 8)                11 |@@@@@@@                                             |
+[8, 16)               75 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[16, 32)               8 |@@@@@                                               |
+
+@softirq_time_by_cpu[1]:
+[0]                    1 |                                                    |
+[1]                    2 |                                                    |
+[2, 4)               129 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[4, 8)                 7 |@@                                                  |
+[8, 16)               39 |@@@@@@@@@@@@@@@                                     |
+[16, 32)               5 |@@                                                  |
+
+@softirq_time_by_cpu[2]:
+[1]                    1 |                                                    |
+[2, 4)               134 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[4, 8)                11 |@@@@                                                |
+[8, 16)               50 |@@@@@@@@@@@@@@@@@@@                                 |
+[16, 32)               6 |@@                                                  |
+
+@softirq_time_by_cpu[7]:
+[0]                    1 |                                                    |
+[1]                    3 |@                                                   |
+[2, 4)                72 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@                   |
+[4, 8)                17 |@@@@@@@                                             |
+[8, 16)              111 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[16, 32)               9 |@@@@                                                |
+
+@softirq_time_by_cpu[6]:
+[0]                    2 |                                                    |
+[1]                    4 |@                                                   |
+[2, 4)                68 |@@@@@@@@@@@@@@@@@@@@@@@@@                           |
+[4, 8)                17 |@@@@@@                                              |
+[8, 16)              140 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[16, 32)              12 |@@@@                                                |
+
+@softirq_time_by_cpu[10]:
+[0]                    1 |                                                    |
+[1]                    8 |@@                                                  |
+[2, 4)               146 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[4, 8)                12 |@@@@                                                |
+[8, 16)              100 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@                 |
+[16, 32)              11 |@@@                                                 |
+
+@softirq_time_by_cpu[5]:
+[0]                    2 |                                                    |
+[1]                    9 |@@@                                                 |
+[2, 4)               151 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[4, 8)                21 |@@@@@@@                                             |
+[8, 16)               94 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@                    |
+[16, 32)               9 |@@@                                                 |
+
+@softirq_time_by_cpu[11]:
+[0]                    1 |                                                    |
+[1]                    4 |@                                                   |
+[2, 4)               135 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[4, 8)                14 |@@@@@                                               |
+[8, 16)              132 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  |
+[16, 32)              14 |@@@@@                                               |
+
+@softirq_time_by_cpu[0]:
+[1]                   13 |@@                                                  |
+[2, 4)               247 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[4, 8)                 8 |@                                                   |
+[8, 16)               32 |@@@@@@                                              |
+[16, 32)               6 |@                                                   |
+
+@softirq_time_by_cpu[9]:
+[1]                    4 |@                                                   |
+[2, 4)               200 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[4, 8)                 7 |@                                                   |
+[8, 16)               88 |@@@@@@@@@@@@@@@@@@@@@@                              |
+[16, 32)              11 |@@                                                  |
+
+@softirq_time_by_cpu[8]:
+[1]                    8 |@@                                                  |
+[2, 4)               200 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[4, 8)                17 |@@@@                                                |
+[8, 16)               77 |@@@@@@@@@@@@@@@@@@@@                                |
+[16, 32)               9 |@@                                                  |
+
+@softirq_time_by_cpu[4]:
+[0]                    2 |                                                    |
+[1]                    5 |                                                    |
+[2, 4)               310 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[4, 8)                24 |@@@@                                                |
+[8, 16)               53 |@@@@@@@@                                            |
+[16, 32)               3 |                                                    |
+
+@softirq_time_by_cpu[3]:
+[0]                    1 |                                                    |
+[1]                68473 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[2, 4)             47472 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@                |
+[4, 8)               779 |                                                    |
+[8, 16)               74 |                                                    |
+
+
+[5] ksoftirqd switches by CPU (total / in / out)
+@ksoftirqd_switches[15]: 26
+@ksoftirqd_switches[13]: 40
+@ksoftirqd_switches[14]: 40
+@ksoftirqd_switches[12]: 42
+@ksoftirqd_switches[6]: 64
+@ksoftirqd_switches[7]: 76
+@ksoftirqd_switches[10]: 130
+@ksoftirqd_switches[1]: 164
+@ksoftirqd_switches[2]: 170
+@ksoftirqd_switches[5]: 222
+@ksoftirqd_switches[8]: 226
+@ksoftirqd_switches[11]: 240
+@ksoftirqd_switches[9]: 254
+@ksoftirqd_switches[0]: 324
+@ksoftirqd_switches[4]: 384
+@ksoftirqd_switches[3]: 10928
+@ksoftirqd_switches_in[15]: 13
+@ksoftirqd_switches_in[13]: 20
+@ksoftirqd_switches_in[14]: 20
+@ksoftirqd_switches_in[12]: 21
+@ksoftirqd_switches_in[6]: 32
+@ksoftirqd_switches_in[7]: 38
+@ksoftirqd_switches_in[10]: 65
+@ksoftirqd_switches_in[1]: 82
+@ksoftirqd_switches_in[2]: 85
+@ksoftirqd_switches_in[5]: 111
+@ksoftirqd_switches_in[8]: 113
+@ksoftirqd_switches_in[11]: 120
+@ksoftirqd_switches_in[9]: 127
+@ksoftirqd_switches_in[0]: 162
+@ksoftirqd_switches_in[4]: 192
+@ksoftirqd_switches_in[3]: 5464
+@ksoftirqd_switches_out[15]: 13
+@ksoftirqd_switches_out[14]: 20
+@ksoftirqd_switches_out[13]: 20
+@ksoftirqd_switches_out[12]: 21
+@ksoftirqd_switches_out[6]: 32
+@ksoftirqd_switches_out[7]: 38
+@ksoftirqd_switches_out[10]: 65
+@ksoftirqd_switches_out[1]: 82
+@ksoftirqd_switches_out[2]: 85
+@ksoftirqd_switches_out[5]: 111
+@ksoftirqd_switches_out[8]: 113
+@ksoftirqd_switches_out[11]: 120
+@ksoftirqd_switches_out[9]: 127
+@ksoftirqd_switches_out[0]: 162
+@ksoftirqd_switches_out[4]: 192
+@ksoftirqd_switches_out[3]: 5464
+
+[6] kfree_skb calls (all reasons)
+@kfree_skb_total: 279
+
+    drops with SKB_DROP_REASON_CPU_BACKLOG
+    (RPS backlog / flow-limit pressure - compare across G3/G4)
+@drop_cpu_backlog: 0
+
+=================================================================
+  Hist buckets are powers of 2. Read p95/p99/p99.9 from the
+  cumulative bucket counts, or use scripts/hist_percentiles.py.
+=================================================================
+
+
